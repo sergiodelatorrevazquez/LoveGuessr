@@ -94,20 +94,22 @@ export default function Game({ photo, roundNumber, totalRounds, onGuess }: GameP
         onClick={() => setIsMapExpanded(true)}
       >
         <motion.div
-          className="rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl bg-card/90 backdrop-blur-xl w-52 h-36"
+          className="rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl bg-card/90 backdrop-blur-xl w-80 aspect-video"
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: 'spring', bounce: 0.3, delay: 0.4 }}
         >
           <MapContainer
             center={[20, 0]}
-            zoom={2}
-            minZoom={2}
+            zoom={0}
+            minZoom={0}
             maxZoom={10}
             maxBounds={[[-85, -180], [85, 180]]}
             maxBoundsViscosity={1.0}
             style={{ height: '100%', width: '100%' }}
             zoomControl={false}
+            scrollWheelZoom={false}
+            dragging={false}
           >
             <TileLayer
               url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
@@ -128,12 +130,11 @@ export default function Game({ photo, roundNumber, totalRounds, onGuess }: GameP
             onClick={() => setIsMapExpanded(false)}
           >
             <motion.div
-              className="w-full max-w-2xl mx-4 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl"
+              className="w-full max-w-4xl mx-4 rounded-2xl overflow-hidden border-2 border-white/20 shadow-2xl aspect-video max-h-[85vh]"
               initial={{ scale: 0.8, y: 50 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.8, y: 50 }}
               transition={{ type: 'spring', bounce: 0.3 }}
-              style={{ height: '70vh' }}
               onClick={(e) => e.stopPropagation()}
             >
               <MapContainer

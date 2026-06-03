@@ -7,22 +7,68 @@ interface RoundResult {
   distance: number;
 }
 
-interface FinalResultsProps {
-  results: RoundResult[];
+interface ParticleProps {
+  delay: number;
+  x: number;
+  color: string;
 }
 
-export default function FinalResults({ results }: FinalResultsProps) {
+function Particle({ delay, x, color }: ParticleProps) {
+  return (
+    <motion.div
+      className="absolute w-3 h-3 rounded-full"
+      style={{ left: `${x}%`, top: '-10px', backgroundColor: color }}
+      initial={{ y: -20, opacity: 1, rotate: 0 }}
+      animate={{
+        y: '110vh',
+        opacity: [1, 1, 0],
+        rotate: [0, 360, 720],
+        x: [0, Math.sin(delay) * 50, 0],
+      }}
+      transition={{
+        duration: 3 + Math.random() * 2,
+        delay,
+        repeat: Infinity,
+        repeatDelay: 2,
+      }}
+    />
+  );
+}
+
+interface FinalResultsProps {
+  results: RoundResult[];
+  allPhotos?: string[];
+  confetti?: boolean;
+}
+
+const confettiColors = ['#e91e63', '#ff6f00', '#00bcd4', '#4caf50', '#9c27b0', '#ffeb3b', '#f44336'];
+
+export default function FinalResults({ results, allPhotos, confetti }: FinalResultsProps) {
+  const photos = allPhotos || results.map(r => r.photo);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const goPrev = () => {
-    setCurrentIndex((prev) => (prev - 1 + results.length) % results.length);
+    setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
   };
 
   const goNext = () => {
-    setCurrentIndex((prev) => (prev + 1) % results.length);
+    setCurrentIndex((prev) => (prev + 1) % photos.length);
   };
 
   return (
+    <>
+      {confetti && (
+        <div className="fixed inset-0 pointer-events-none z-50 overflow-hidden">
+          {Array.from({ length: 50 }).map((_, i) => (
+            <Particle
+              key={i}
+              delay={Math.random() * 2}
+              x={Math.random() * 100}
+              color={confettiColors[i % confettiColors.length]}
+            />
+          ))}
+        </div>
+      )}
     <div className="h-screen flex flex-col gap-3 p-3">
       <motion.div
         className="flex-[0_0_auto]"
@@ -69,14 +115,14 @@ export default function FinalResults({ results }: FinalResultsProps) {
               transition={{ duration: 0.25 }}
             >
               <img
-                src={results[currentIndex].photo}
+                src={photos[currentIndex]}
                 alt={`Foto ${currentIndex + 1}`}
                 className="w-full h-full object-cover"
               />
             </motion.div>
           </AnimatePresence>
 
-          {results.length > 1 && (
+          {photos.length > 1 && (
             <>
               <button
                 onClick={goPrev}
@@ -94,7 +140,7 @@ export default function FinalResults({ results }: FinalResultsProps) {
           )}
 
           <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
-            {results.map((_, i) => (
+            {photos.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrentIndex(i)}
@@ -107,5 +153,6 @@ export default function FinalResults({ results }: FinalResultsProps) {
         </div>
       </motion.div>
     </div>
+    </>
   );
 }

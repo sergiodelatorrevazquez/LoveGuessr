@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import Login from './components/Login';
+import Rules from './components/Rules';
 import Game from './components/Game';
 import ScoreScreen from './components/ScoreScreen';
 import RevealScreen from './components/RevealScreen';
@@ -32,13 +33,14 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * c;
 }
 
-type Phase = 'login' | 'playing' | 'score' | 'reveal' | 'results';
+type Phase = 'login' | 'rules' | 'playing' | 'score' | 'reveal' | 'results';
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>('login');
   const [currentRound, setCurrentRound] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [shuffledLocations, setShuffledLocations] = useState<Location[]>([]);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const MAX_ROUNDS = Math.min(5, locations.length);
 
@@ -76,6 +78,16 @@ export default function App() {
   }, [currentRound, shuffledLocations.length]);
 
   const goToResults = useCallback(() => {
+    setShowConfetti(false);
+    setPhase('results');
+  }, []);
+
+  const goToRules = useCallback(() => {
+    setPhase('rules');
+  }, []);
+
+  const goToFinalReveal = useCallback(() => {
+    setShowConfetti(true);
     setPhase('results');
   }, []);
 
@@ -87,7 +99,11 @@ export default function App() {
     <div className="h-screen w-screen overflow-hidden bg-darker">
       <AnimatePresence mode="wait">
         {phase === 'login' && (
-          <Login key="login" onLogin={startGame} />
+          <Login key="login" onLogin={goToRules} />
+        )}
+
+        {phase === 'rules' && (
+          <Rules key="rules" onStart={startGame} />
         )}
 
         {phase === 'playing' && shuffledLocations[currentRound] && (
@@ -108,6 +124,7 @@ export default function App() {
             onNext={nextRound}
             isLastRound={currentRound + 1 >= shuffledLocations.length}
             onSeeResults={goToResults}
+            onPerfectScore={goToFinalReveal}
           />
         )}
 
@@ -124,6 +141,8 @@ export default function App() {
           <FinalResults
             key="results"
             results={results}
+            allPhotos={shuffledLocations.map(l => l.photo)}
+            confetti={showConfetti}
           />
         )}
       </AnimatePresence>

@@ -117,15 +117,6 @@ export default function Login({ onLogin }: LoginProps) {
               Entrar al juego ✨
             </motion.button>
           </form>
-
-          <motion.p
-            className="mt-6 text-center text-xs text-text-muted/60"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1, duration: 0.5 }}
-          >
-            Solo para personas especiales... 💕
-          </motion.p>
         </div>
       </motion.div>
     </div>

@@ -6,9 +6,11 @@ interface ScoreScreenProps {
   onNext: () => void;
   isLastRound: boolean;
   onSeeResults: () => void;
+  onPerfectScore: () => void;
 }
 
 function getScoreMessage(percentage: number): string {
+  if (percentage === 100) return '¡Dios, has dado en el clavo! 🎯';
   if (percentage >= 90) return '¡Increíble! ¡Casi lo clavaste! 🎯';
   if (percentage >= 75) return '¡Muy bien! ¡Estuviste muy cerca! 🔥';
   if (percentage >= 50) return '¡Nada mal! ¡Buen intento! 👏';
@@ -22,6 +24,7 @@ export default function ScoreScreen({
   onNext,
   isLastRound,
   onSeeResults,
+  onPerfectScore,
 }: ScoreScreenProps) {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
@@ -115,7 +118,16 @@ export default function ScoreScreen({
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 1 }}
           >
-            {isLastRound ? (
+            {percentage === 100 ? (
+              <motion.button
+                onClick={onPerfectScore}
+                className="w-full py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-accent to-secondary animate-pulse hover:shadow-lg hover:shadow-accent/30 transition-all hover:scale-105"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                ¡Descubrir destino! 🎉
+              </motion.button>
+            ) : isLastRound ? (
               <motion.button
                 onClick={onSeeResults}
                 className="w-full py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-accent to-blue-600 hover:shadow-lg hover:shadow-accent/30 transition-all hover:scale-105"
@@ -131,7 +143,7 @@ export default function ScoreScreen({
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
               >
-                Siguiente pista →
+                Siguiente foto →
               </motion.button>
             )}
           </motion.div>
